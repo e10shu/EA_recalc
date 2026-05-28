@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>元素分析 ReCalc Tool</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 24px;
+      color: #222;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+    }
+
+    .description {
+      margin-bottom: 24px;
+      color: #555;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: center;
+      min-width: 90px;
+    }
+
+    th {
+      background: #f0f0f0;
+    }
+
+    input {
+      width: 100%;
+      min-width: 90px;
+      box-sizing: border-box;
+      padding: 6px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    .result {
+      font-weight: bold;
+      background: #fafafa;
+    }
+
+    .formula {
+      font-family: monospace;
+      background: #f8f8f8;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .summary-box {
+      background: #fafafa;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .summary-box h3 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <h1>元素分析 ReCalc Tool</h1>
+  <div class="description">
+    Excel の再計算式をそのまま Web 上で使えるようにした版です。
+    入力すると ReCalc.1 / ReCalc.2 が自動計算されます。
+  </div>
+
+  <div class="card">
+    <h2>共通パラメータ</h2>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+      <div>
+        <h3>K1 Parameters</h3>
+        <div class="grid">
+          <div>
+            <label>K1 Blank C</label>
+            <input type="number" step="any" id="k1c" value="0">
+          </div>
+
+          <div>
+            <label>K1 Blank H</label>
+            <input type="number" step="any" id="k1h" value="0">
+          </div>
+
+          <div>
+            <label>K1 Blank N</label>
+            <input type="number" step="any" id="k1n" value="0">
+          </div>
+
+          <div>
+            <label>K Factor 1 C</label>
+            <input type="number" step="any" id="kf1c" value="1">
+          </div>
+
+          <div>
+            <label>K Factor 1 H</label>
+            <input type="number" step="any" id="kf1h" value="1">
+          </div>
+
+          <div>
+            <label>K Factor 1 N</label>
+            <input type="number" step="any" id="kf1n" value="1">
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3>K2 Parameters</h3>
+        <div class="grid">
+          <div>
+            <label>K2 Blank C</label>
+            <input type="number" step="any" id="k2c" value="0">
+          </div>
+
+          <div>
+            <label>K2 Blank H</label>
+            <input type="number" step="any" id="k2h" value="0">
+          </div>
+
+          <div>
+            <label>K2 Blank N</label>
+            <input type="number" step="any" id="k2n" value="0">
+          </div>
+
+          <div>
+            <label>K Factor 2 C</label>
+            <input type="number" step="any" id="kf2c" value="1">
+          </div>
+
+          <div>
+            <label>K Factor 2 H</label>
+            <input type="number" step="any" id="kf2h" value="1">
+          </div>
+
+          <div>
+            <label>K Factor 2 N</label>
+            <input type="number" step="any" id="kf2n" value="1">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div class="card">
+    <h2>測定データ</h2>
+
+    <div style="overflow-x:auto; width:100%;">
+      <table>
+      <thead>
+        <tr>
+          <th>Run #</th>
+          <th>Weight</th>
+          <th>C Result</th>
+          <th>H Result</th>
+          <th>N Result</th>
+          <th style="min-width:120px;">ZR</th>
+          <th style="min-width:120px;">CR</th>
+          <th style="min-width:120px;">HR</th>
+          <th style="min-width:120px;">NR</th>
+          <th>ReCalc.1 C</th>
+          <th>ReCalc.1 H</th>
+          <th>ReCalc.1 N</th>
+          <th>ReCalc.2 C</th>
+          <th>ReCalc.2 H</th>
+          <th>ReCalc.2 N</th>
+        </tr>
+      </thead>
+
+      <tbody id="tbody"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>使用している式</h2>
+
+    <div class="formula">
+      ReCalc.1 C = ((CR - NR) - K1BlankC) / (KFactor1C × Weight × 10)
+      <br><br>
+      ReCalc.1 H = ((HR - CR) - K1BlankH) / (KFactor1H × Weight × 10)
+      <br><br>
+      ReCalc.1 N = ((NR - ZR) - K1BlankN) / (KFactor1N × Weight × 10)
+      <br><br>
+      ReCalc.2 も同様に K2 系を使用
+    </div>
+  </div>
+
+  <script>
+    const tbody = document.getElementById('tbody');
+
+    function num(v) {
+      return parseFloat(v) || 0;
+    }
+
+    function createRow(index) {
+      const tr = document.createElement('tr');
+
+      tr.innerHTML = `
+        <td><input type="text" class="run"></td>
+        <td><input type="number" step="any" class="weight"></td>
+        <td><input type="number" step="any" class="cres"></td>
+        <td><input type="number" step="any" class="hres"></td>
+        <td><input type="number" step="any" class="nres"></td>
+        <td><input type="number" step="any" class="zr"></td>
+        <td><input type="number" step="any" class="cr"></td>
+        <td><input type="number" step="any" class="hr"></td>
+        <td><input type="number" step="any" class="nr"></td>
+
+        <td class="result rc1c">0</td>
+        <td class="result rc1h">0</td>
+        <td class="result rc1n">0</td>
+
+        <td class="result rc2c">0</td>
+        <td class="result rc2h">0</td>
+        <td class="result rc2n">0</td>
+      `;
+
+      tbody.appendChild(tr);
+
+      tr.querySelectorAll('input').forEach(input => {
+        input.addEventListener('input', calculate);
+      });
+    }
+
+    for (let i = 0; i < 6; i++) {
+      createRow(i);
+    }
+
+    document.querySelectorAll('input').forEach(input => {
+      input.addEventListener('input', calculate);
+    });
+
+    function calculate() {
+      const k1c = num(document.getElementById('k1c').value);
+      const k1h = num(document.getElementById('k1h').value);
+      const k1n = num(document.getElementById('k1n').value);
+
+      const k2c = num(document.getElementById('k2c').value);
+      const k2h = num(document.getElementById('k2h').value);
+      const k2n = num(document.getElementById('k2n').value);
+
+      const kf1c = num(document.getElementById('kf1c').value);
+      const kf1h = num(document.getElementById('kf1h').value);
+      const kf1n = num(document.getElementById('kf1n').value);
+
+      const kf2c = num(document.getElementById('kf2c').value);
+      const kf2h = num(document.getElementById('kf2h').value);
+      const kf2n = num(document.getElementById('kf2n').value);
+
+      document.querySelectorAll('#tbody tr').forEach(tr => {
+        const weight = num(tr.querySelector('.weight').value);
+
+        const zr = num(tr.querySelector('.zr').value);
+        const cr = num(tr.querySelector('.cr').value);
+        const hr = num(tr.querySelector('.hr').value);
+        const nr = num(tr.querySelector('.nr').value);
+
+        let rc1c = 0;
+        let rc1h = 0;
+        let rc1n = 0;
+
+        let rc2c = 0;
+        let rc2h = 0;
+        let rc2n = 0;
+
+        if (weight !== 0) {
+          rc1c = ((cr - nr) - k1c) / (kf1c * weight * 10);
+          rc1h = ((hr - cr) - k1h) / (kf1h * weight * 10);
+          rc1n = ((nr - zr) - k1n) / (kf1n * weight * 10);
+
+          rc2c = ((cr - nr) - k2c) / (kf2c * weight * 10);
+          rc2h = ((hr - cr) - k2h) / (kf2h * weight * 10);
+          rc2n = ((nr - zr) - k2n) / (kf2n * weight * 10);
+        }
+
+        tr.querySelector('.rc1c').textContent = rc1c.toFixed(4);
+        tr.querySelector('.rc1h').textContent = rc1h.toFixed(4);
+        tr.querySelector('.rc1n').textContent = rc1n.toFixed(4);
+
+        tr.querySelector('.rc2c').textContent = rc2c.toFixed(4);
+        tr.querySelector('.rc2h').textContent = rc2h.toFixed(4);
+        tr.querySelector('.rc2n').textContent = rc2n.toFixed(4);
+      });
+    }
+
+    calculate();
+  </script>
+</body>
+</html>
