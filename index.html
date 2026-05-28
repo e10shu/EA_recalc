@@ -183,7 +183,12 @@
   </div>
 
   <div class="card">
-    <h2>測定データ</h2>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;">
+      <h2>測定データ</h2>
+      <button onclick="exportExcel()" style="padding:10px 18px; border:none; border-radius:8px; background:#222; color:white; cursor:pointer; font-size:14px;">
+        Excel Export
+      </button>
+    </div>
 
     <div style="overflow-x:auto; width:100%;">
       <table>
@@ -325,6 +330,58 @@
     }
 
     calculate();
+  
+    function exportExcel() {
+      let csv = [];
+
+      const headers = [
+        'Run #', 'Weight', 'C Result', 'H Result', 'N Result',
+        'ZR', 'CR', 'HR', 'NR',
+        'ReCalc.1 C', 'ReCalc.1 H', 'ReCalc.1 N',
+        'ReCalc.2 C', 'ReCalc.2 H', 'ReCalc.2 N'
+      ];
+
+      csv.push(headers.join(','));
+
+      document.querySelectorAll('#tbody tr').forEach(tr => {
+        const row = [];
+
+        row.push(tr.querySelector('.run').value || '');
+        row.push(tr.querySelector('.weight').value || '');
+        row.push(tr.querySelector('.cres').value || '');
+        row.push(tr.querySelector('.hres').value || '');
+        row.push(tr.querySelector('.nres').value || '');
+        row.push(tr.querySelector('.zr').value || '');
+        row.push(tr.querySelector('.cr').value || '');
+        row.push(tr.querySelector('.hr').value || '');
+        row.push(tr.querySelector('.nr').value || '');
+
+        row.push(tr.querySelector('.rc1c').textContent || '');
+        row.push(tr.querySelector('.rc1h').textContent || '');
+        row.push(tr.querySelector('.rc1n').textContent || '');
+
+        row.push(tr.querySelector('.rc2c').textContent || '');
+        row.push(tr.querySelector('.rc2h').textContent || '');
+        row.push(tr.querySelector('.rc2n').textContent || '');
+
+        csv.push(row.join(','));
+      });
+
+      const blob = new Blob([csv.join('\n')], {
+        type: 'text/csv;charset=utf-8;'
+      });
+
+      const link = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+
+      link.setAttribute('href', url);
+      link.setAttribute('download', 'elemental_analysis_results.csv');
+      link.style.visibility = 'hidden';
+
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
   </script>
 </body>
 </html>
